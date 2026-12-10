@@ -48,12 +48,12 @@ public abstract class MixinParticleThrottle {
         }
         int cap = NomiTurboConfig.maxParticles;
         if (cap <= 0) {
-            NomiTurboStats.record("ParticleThrottled");
+            NomiTurboStats.hit("ParticleThrottled");
             ci.cancel();
             return;
         }
         if ((nomiturbo$activeCount + nomiturbo$spawnedThisTick) >= cap) {
-            NomiTurboStats.record("ParticleThrottled");
+            NomiTurboStats.hit("ParticleThrottled");
             ci.cancel();
             return;
         }

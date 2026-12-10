@@ -45,7 +45,7 @@ public abstract class MixinEntityRenderCulling {
         double dy = entityIn.posY - camY;
         double dz = entityIn.posZ - camZ;
         if ((dx * dx + dy * dy + dz * dz) > (maxDist * maxDist)) {
-            NomiTurboStats.record("EntityCulled");
+            NomiTurboStats.hit("EntityCulled");
             cir.setReturnValue(false);
         }
     }

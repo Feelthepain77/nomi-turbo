@@ -26,12 +26,16 @@ public final class CacheManager {
         }
     }
 
-    public static File getCacheFile(String name) {
+    public static File getCacheDir() {
         if (!CACHE_DIR.exists()) {
             //noinspection ResultOfMethodCallIgnored
             CACHE_DIR.mkdirs();
         }
-        return new File(CACHE_DIR, name);
+        return CACHE_DIR;
+    }
+
+    public static File getCacheFile(String name) {
+        return new File(getCacheDir(), name);
     }
 
     public static boolean isCacheValid(File file) {

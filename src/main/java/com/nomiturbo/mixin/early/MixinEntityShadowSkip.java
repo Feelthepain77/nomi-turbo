@@ -32,7 +32,7 @@ public abstract class MixinEntityShadowSkip {
         CallbackInfo ci
     ) {
         if (NomiTurboConfig.disableEntityShadows) {
-            NomiTurboStats.record("EntityShadowSkip");
+            NomiTurboStats.hit("EntityShadowSkip");
             ci.cancel();
         }
     }

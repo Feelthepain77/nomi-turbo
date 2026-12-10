@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Hard-caps TileEntity Special Renderer (TESR) distance on GL4ES mobile GPUs.
  * GL4ES does not batch small glDraw calls, so distant GregTech/AE2/EnderIO/Storage Drawers
- * TESRs tank frame times in dense Nomi-CEu bases. Global renderers (beacons, multiblock
- * previews) are always preserved.
+ * TESRs tank frame times in dense Nomi-CEu bases. Infinite-extent renderers (beacons,
+ * multiblock previews) are always preserved.
  */
 @Mixin(TileEntityRendererDispatcher.class)
 public abstract class MixinTileEntityCulling {
@@ -38,7 +38,7 @@ public abstract class MixinTileEntityCulling {
         if (!NomiTurboConfig.cullDistantTileEntities || tileentityIn == null) {
             return;
         }
-        if (tileentityIn.isGlobalRenderer()) {
+        if (tileentityIn.getRenderBoundingBox() == TileEntity.INFINITE_EXTENT_AABB) {
             return;
         }
         double maxDist = NomiTurboConfig.maxTileEntityRenderDistance;
@@ -50,7 +50,7 @@ public abstract class MixinTileEntityCulling {
         double dy = (pos.getY() + 0.5D) - this.entityY;
         double dz = (pos.getZ() + 0.5D) - this.entityZ;
         if ((dx * dx + dy * dy + dz * dz) > (maxDist * maxDist)) {
-            NomiTurboStats.record("TileEntityCulled");
+            NomiTurboStats.hit("TileEntityCulled");
             ci.cancel();
         }
     }
