@@ -21,7 +21,7 @@ public class NomiTurboMod {
 
     public static final String MODID = "nomiturbo";
     public static final String NAME = "NomiTurbo";
-    public static final String VERSION = "1.3.0";
+    public static final String VERSION = "1.5.0";
     public static final Logger LOG = LogManager.getLogger(NAME);
 
     @Mod.EventHandler
@@ -30,11 +30,13 @@ public class NomiTurboMod {
         Log4jTurboKiller.apply();
         CacheManager.init();
         boolean nativeOk = NomiTurboConfig.enableNativeEngine && NativeBridge.init();
-        LOG.info("NomiTurbo v{} initialized (native C++17 JNI: {}, debugLogKilled: {}, heiSkipTooltipTree: {}, heiSkipEnderIOTank: {})",
+        LOG.info("NomiTurbo v{} initialized (native C++17 JNI: {}, atlasCache: {}, spriteCache: {}, tesrCap: {}m, entityCap: {}m, maxParticles: {})",
             VERSION, nativeOk ? "ACTIVE" : "JAVA-FALLBACK",
-            NomiTurboConfig.disableDebugLogFile,
-            NomiTurboConfig.heiSkipTooltipTree,
-            NomiTurboConfig.heiSkipEnderIOTankRecipes);
+            NomiTurboConfig.cacheTextureAtlas,
+            NomiTurboConfig.cacheVintageFixSprites,
+            NomiTurboConfig.maxTileEntityRenderDistance,
+            NomiTurboConfig.maxEntityRenderDistance,
+            NomiTurboConfig.maxParticles);
     }
 
     @Mod.EventHandler

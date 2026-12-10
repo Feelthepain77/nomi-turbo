@@ -29,8 +29,10 @@ public abstract class MixinVintageFixModels {
         "minecraft:air#inventory",
         "minecraft:old_wood_slab#inventory",
         "advancedrocketry:biomechanger#inventory",
-        "storagedrawers:customdrawers#inventory",
         "extrautils2:wateringcan#inventory",
+        "extrautils2:itembuilderswand#inventory",
+        "extrautils2:itemdestructionwand#inventory",
+        "extrautils2:itemcreativebuilderswand#inventory",
         "extrautils2:itemcreativedestructionwand#inventory",
         "ae2wtlib:wut_creative#inventory"
     ));
@@ -39,6 +41,8 @@ public abstract class MixinVintageFixModels {
     private static final String[] NOMI_BROKEN_PREFIXES = new String[] {
         "enderio:block_painted_",
         "framedcompactdrawers:framed_drawer_controller#",
+        "framedcompactdrawers:framed_compact_drawer#",
+        "storagedrawers:customdrawers#",
         "storagedrawers:framingtable#",
         "extrautils2:unstableingots"
     };

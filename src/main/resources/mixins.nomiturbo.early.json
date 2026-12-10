@@ -6,9 +6,15 @@
   "compatibilityLevel": "JAVA_8",
   "mixins": [
     "MixinForgeVersionCheck",
-    "MixinAdvancementManager"
+    "MixinAdvancementManager",
+    "MixinMathHelperFast"
   ],
   "client": [
-    "MixinVanillaSearchTree"
+    "MixinVanillaSearchTree",
+    "MixinTextureAtlasCache",
+    "MixinTileEntityCulling",
+    "MixinEntityRenderCulling",
+    "MixinEntityShadowSkip",
+    "MixinParticleThrottle"
   ]
 }

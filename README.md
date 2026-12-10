@@ -1,39 +1,37 @@
 # NomiTurbo
 
-> **100% AI-Generated Disclosure:** This entire project—including the C++17 JNI native search engine, Java/Mixin patches, Gradle build scripts, GitHub Actions CI workflow, and this README—was **created 100% with AI**. It is published transparently for personal use and experimentation on **Nomi-CEu (Normal Mode v1.7.7)** running on **Cleanroom**.
+> **100% AI-Generated Disclosure:** This entire project—including the C++17 JNI native search engine, binary texture atlas & sprite caches, GL4ES-safe rendering & slow-class patches, Java/Mixin code, Gradle build scripts, GitHub Actions CI workflow, and this README—was **created 100% with AI**. It is published transparently for personal use and experimentation on **Nomi-CEu (Normal Mode v1.7.7)** running on **Cleanroom**.
 
-A modpack-specific startup accelerator and memory-reduction mod for **Nomi-CEu v1.7.7** on **Cleanroom 1.12.2** (including ARM64 Android launchers such as MojoLauncher / PojavLauncher).
+A modpack-specific startup accelerator, memory reducer, and GL4ES-friendly rendering optimizer for **Nomi-CEu v1.7.7** on **Cleanroom 1.12.2** (including ARM64 Android launchers such as MojoLauncher / PojavLauncher).
 
-## Verified v1.3 Optimizations
+## Verified v1.5 Optimizations
 
-Every Mixin target and runtime optimizer in v1.3 is verified against Nomi-CEu v1.7.7's actual runtime classes and reports what fired at `FMLLoadCompleteEvent`:
-
-| Patch / Module | Verified Target | Impact |
+| Patch / Module | Target | Impact |
 | :--- | :--- | :--- |
-| **Log4j2 `DebugFile` Killer & Spam Silencer** *(New in v1.3)* | `org.apache.logging.log4j.core.LoggerContext` (`DebugFile`, `ForgeMicroBlockCBE`, `bonsaitrees`) | Detaches Forge/Cleanroom's `debug.log` appender (preserving `latest.log`) and silences known startup log-spam loggers to eliminate thousands of synchronous Android FUSE disk flushes. |
-| **HEI EnderIO Tank Recipe Filter** *(New in v1.3)* | `mezz.jei.startup.ModRegistry#addRecipes(Collection, String)` | Skips registering EnderIO's ~29,950 redundant fluid-tank fill/empty recipes into HEI, slashing `Building recipe registry` time and startup GC churn. |
-| **Auto Pack Config Optimizer** *(New in v1.3)* | `config/jei/jei.cfg` + `config/vintagefix.properties` | Automatically sets `S:tooltipSearchMode=DISABLED`, `mixin.dynamic_resources.hide_model_exceptions=true`, and `mixin.jar_discoverer_cache=false` (stops the Java 25 Kryo crash + `jarDiscoverer.cache.errored` write every boot). |
-| **HEI `[tooltip]` Accelerator & Disk Cache** | `mezz.jei.ingredients.IngredientListElement#getTooltipStrings` | Cuts HEI's 30s+ `[tooltip]` search tree build to ~2s total (skip mode, `-200 MB` RAM) or serves cached tooltip strings from disk (`hei_tooltips.bin` + C++17 `NMTI` `mmap` index). |
-| **Kill VintageFix Background Item Bake** | `org.embeddedt.vintagefix.dynamicresources.ItemBakeThread#run` | Eliminates the 20s background item-baking CPU spike on mobile; items bake lazily on demand via VintageFix's LRU cache. |
-| **Fast-Fail Broken Nomi-CEu Models** *(Expanded in v1.3)* | `org.embeddedt.vintagefix.dynamicresources.model.DynamicModelProvider#loadModel` | Short-circuits all variants of known broken models (`enderio:block_painted_*`, `framedcompactdrawers:framed_drawer_controller#*`, `storagedrawers:framingtable#*`, `extrautils2:unstableingots*`, `minecraft:old_wood_slab`, `minecraft:air`, `advancedrocketry:biomechanger`). |
-| **Kill Vanilla `SearchTreeManager`** | `net.minecraft.client.util.SearchTreeManager#onResourceManagerReload` | Skips vanilla's redundant Creative/RecipeBook suffix tree build at startup (`~2–4 s` + `~40–60 MB` RAM saved; HEI handles search). |
-| **Offline Network Killers** | `ForgeVersion#startVersionCheck`, Draconic Evolution `ContributorHandler$DLThread#run` & `WikiDownloadManager$DownloadThread#run`, `PatreonManager#init`, `ThreadCosmeticsFetcher#run`, `SpecialPeopleFetcher#run` | Cancels offline HTTP/DNS threads cleanly at method head. |
-| **GregTech Duplicate Ore-Gen Guard** | `gregtech.api.worldgen.config.WorldGenRegistry#reinitializeRegisteredVeins` | Skips GregTech's redundant PostInit ore-generation config reload. |
-| **FTBLib Double Advancement Reload Fix** | `net.minecraft.advancements.AdvancementManager#reload` | Stops `FTBLibAPI.reloadServer()` from reloading all 676 advancements a second time right after `WorldServer.init()`. |
-
-## Native C++17 Engine (`native/`)
-
-- **Binary Format (`NMTI` v1):** Little-endian flat binary file (64-byte header, contiguous lowercased UTF-8 string pool, entry descriptors, sorted 3-byte trigram posting lists) mapped off-heap via `mmap()` / `MapViewOfFile()`.
-- **Android Bionic Support:** GitHub Actions cross-compiles `android-aarch64` using the **Android NDK** (`aarch64-linux-android24-clang++`) by default; toggle `build_all_platforms` under **Actions → Run workflow** (or push a `v*` tag) to build all 5 platforms (`android-aarch64`, `linux-x86_64`, `linux-aarch64`, `windows-x86_64`, `macos-aarch64`).
+| **TESR Distance Culling** *(New in v1.5)* | `TileEntityRendererDispatcher#render` | Hard-caps TileEntity Special Renderer distance (default `32` blocks, preserving global renderers like beacons/previews) to slash unbatched `glDraw` calls in dense GregTech/AE2/EnderIO/Storage Drawers bases on GL4ES. |
+| **Entity Render Distance Culling** *(New in v1.5)* | `RenderManager#shouldRender` | Caps non-player, non-boss entity render distance (default `40` blocks) to cut per-entity draw calls and matrix overhead. |
+| **Entity Ground-Shadow Skip** *(New in v1.5)* | `Render#renderShadow` | Skips per-entity ground blob shadows, eliminating the block-AABB scan, texture bind, GL blend switch, and extra unbatched draw call per entity. |
+| **Particle Storm Throttle** *(New in v1.5)* | `ParticleManager#addEffect` | Caps total active particles (default `512` vs vanilla `16384` per layer) without shadowing internal collections so GregTech/EnderIO particle storms don't choke mobile vertex uploads. |
+| **Fast Rational `MathHelper.atan2`** *(New in v1.5)* | `MathHelper#atan2(double, double)` | Replaces `sqrt` + bit-twiddling + table lookups with a fast rational approximation (`< 0.0047 rad` max error) for entity AI, look vectors, and particles on ARM64. |
+| **Binary 4096×4096 Texture Atlas Cache (`NMTA` v1)** | `TextureMap#loadTextureAtlas` | Snapshots the stitched 4096×4096 atlas + all sprite UVs asynchronously on Boot #1 (`atlas_textures.bin`); on Boot #2+, skips 15,320 PNG decodes & 15,794 `glTexSubImage2D` calls by uploading the entire atlas in one shot and reloading only animated sprites. |
+| **VintageFix Sprite Discovery Cache (`NMVF` v1)** | `VintageFixClient#collectTextures` | Caches VintageFix's 35,622 discovered sprite names (`vf_sprites.bin`) on Boot #1; replays them in ~15 ms on Boot #2+ instead of walking 180 JARs over Android FUSE (~4.4 s). |
+| **HEI EnderIO Tank Recipe Filter** | `ModRegistry#addRecipes` | Matches EnderIO's `"Tank"` category (>5,000 recipes) to skip registering ~29,952 redundant fluid-tank recipes in HEI. |
+| **Log4j2 `debug.log` Killer & Spam Silencer** | `LoggerContext` | Detaches any Log4j2 appender writing to `debug.log` by name or path (preserving `latest.log`) and silences `ForgeMicroBlockCBE`, `bonsaitrees`, and `nuclearcraft` startup spam. |
+| **Auto Pack Config Optimizer** | `config/jei/jei.cfg` + `config/vintagefix.properties` | Sets `S:tooltipSearchMode=DISABLED`, `mixin.dynamic_resources.hide_model_exceptions=true`, and `mixin.jar_discoverer_cache=false`. |
+| **HEI `[tooltip]` Accelerator & Disk Cache** | `IngredientListElement#getTooltipStrings` | Cuts HEI's 30s+ `[tooltip]` search tree build to ~1–2 s total (skip mode, `-200 MB` RAM) or serves cached tooltip strings from disk (`hei_tooltips.bin` + C++17 `NMTI` `mmap` index). |
+| **Kill VintageFix Background Item Bake & Fast-Fail 500+ Broken Models** | `ItemBakeThread#run`, `DynamicModelProvider#loadModel` | Eliminates the 20 s background item-baking CPU spike and short-circuits 500+ known broken Nomi-CEu models. |
+| **Vanilla SearchTree, Offline Network, GT OreGen & FTBLib Fixes** | Vanilla, Forge, DE, Placebo, ArmorPlus, AA, GregTech | Skips redundant vanilla search tree, offline HTTP threads, duplicate GT ore-gen reload, and double advancement reload. |
 
 ## Configuration (`config/nomiturbo.properties`)
 
-- `disableDebugLogFile=true`: detaches Forge's `debug.log` appender (keeps `latest.log`).
-- `silenceStartupLogSpam=true`: silences `ForgeMicroBlockCBE` and `bonsaitrees` missing-entry spam.
-- `heiSkipTooltipTree=true`: skips HEI's blocking `[tooltip]` tree completely for maximum startup speed and minimum RAM.
-- `heiSkipEnderIOTankRecipes=true`: skips registering ~29,950 EnderIO tank fill/empty recipes in HEI.
-- `autoOptimizeVintageFixConfig=true`: enables `hide_model_exceptions` and disables broken Java 25 `jar_discoverer_cache` in `config/vintagefix.properties`.
-- `rebuildCache=false`: set to `true` (or delete `config/nomiturbo/cache/`) to force a cache rebuild.
+- `cullDistantTileEntities=true` / `maxTileEntityRenderDistance=32.0`: TESR render distance cap in blocks.
+- `cullDistantEntities=true` / `maxEntityRenderDistance=40.0`: non-player/non-boss entity render distance cap in blocks.
+- `disableEntityShadows=true`: skip per-entity ground blob shadow pass.
+- `throttleParticles=true` / `maxParticles=512`: hard cap on active particles.
+- `fastMathAtan2=true`: fast rational `MathHelper.atan2`.
+- `cacheTextureAtlas=true`: binary disk cache for the stitched `4096×4096` texture atlas (`config/nomiturbo/cache/atlas_textures.bin`).
+- `cacheVintageFixSprites=true`: binary disk cache for VintageFix's 35k sprite discovery pass (`config/nomiturbo/cache/vf_sprites.bin`).
+- `rebuildCache=false`: set to `true` (or delete `config/nomiturbo/cache/`) if you change mods or resource packs.
 
 ## License
 

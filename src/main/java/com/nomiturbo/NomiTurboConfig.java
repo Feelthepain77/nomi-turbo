@@ -12,6 +12,20 @@ public final class NomiTurboConfig {
     public static boolean rebuildCache = false;
     public static boolean enableNativeEngine = true;
 
+    // Binary Disk Caches (v1.4)
+    public static boolean cacheTextureAtlas = true;
+    public static boolean cacheVintageFixSprites = true;
+
+    // GL4ES Render & Slow-Class Patches (v1.5)
+    public static boolean cullDistantTileEntities = true;
+    public static double maxTileEntityRenderDistance = 32.0D;
+    public static boolean cullDistantEntities = true;
+    public static double maxEntityRenderDistance = 40.0D;
+    public static boolean disableEntityShadows = true;
+    public static boolean throttleParticles = true;
+    public static int maxParticles = 512;
+    public static boolean fastMathAtan2 = true;
+
     // Log4j2 / Android FUSE I/O optimizations
     public static boolean disableDebugLogFile = true;
     public static boolean silenceStartupLogSpam = true;
@@ -60,6 +74,18 @@ public final class NomiTurboConfig {
         rebuildCache = getBool(props, "rebuildCache", false);
         enableNativeEngine = getBool(props, "enableNativeEngine", true);
 
+        cacheTextureAtlas = getBool(props, "cacheTextureAtlas", true);
+        cacheVintageFixSprites = getBool(props, "cacheVintageFixSprites", true);
+
+        cullDistantTileEntities = getBool(props, "cullDistantTileEntities", true);
+        maxTileEntityRenderDistance = getDouble(props, "maxTileEntityRenderDistance", 32.0D);
+        cullDistantEntities = getBool(props, "cullDistantEntities", true);
+        maxEntityRenderDistance = getDouble(props, "maxEntityRenderDistance", 40.0D);
+        disableEntityShadows = getBool(props, "disableEntityShadows", true);
+        throttleParticles = getBool(props, "throttleParticles", true);
+        maxParticles = getInt(props, "maxParticles", 512);
+        fastMathAtan2 = getBool(props, "fastMathAtan2", true);
+
         disableDebugLogFile = getBool(props, "disableDebugLogFile", true);
         silenceStartupLogSpam = getBool(props, "silenceStartupLogSpam", true);
 
@@ -97,7 +123,7 @@ public final class NomiTurboConfig {
 
     private static void save(File file, Properties props) {
         try (FileOutputStream fos = new FileOutputStream(file)) {
-            props.store(fos, "NomiTurbo v1.3 Configuration (100% AI-generated)");
+            props.store(fos, "NomiTurbo v1.5 Configuration (100% AI-generated)");
         } catch (IOException ignored) {
         }
     }
@@ -119,6 +145,19 @@ public final class NomiTurboConfig {
         }
         try {
             return Integer.parseInt(val.trim());
+        } catch (NumberFormatException e) {
+            return def;
+        }
+    }
+
+    private static double getDouble(Properties props, String key, double def) {
+        String val = props.getProperty(key);
+        if (val == null) {
+            props.setProperty(key, Double.toString(def));
+            return def;
+        }
+        try {
+            return Double.parseDouble(val.trim());
         } catch (NumberFormatException e) {
             return def;
         }
