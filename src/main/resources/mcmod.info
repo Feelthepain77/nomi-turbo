@@ -2,14 +2,10 @@
   {
     "modid": "nomiturbo",
     "name": "NomiTurbo",
-    "description": "100% AI-generated startup accelerator, C++17 mmap JNI search engine, and verified Nomi-CEu v1.7.7 optimization patches for Cleanroom 1.12.2.",
+    "description": "High-speed startup acceleration and memory optimization mod for Minecraft 1.12.2 / Nomi-CEu, powered by Mixins and a cross-platform C++17 JNI native engine. Created 100% with AI.",
     "version": "${version}",
     "mcversion": "1.12.2",
-    "url": "",
-    "authorList": ["AI-Generated (NomiTurbo)"],
-    "credits": "Built for Nomi-CEu v1.7.7 on Cleanroom",
-    "logoFile": "",
-    "screenshots": [],
-    "dependencies": []
+    "authorList": ["NomiTurbo (100% AI-generated)"],
+    "credits": "Created 100% with AI for Nomi-CEu / Cleanroom."
   }
 ]

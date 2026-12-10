@@ -1,7 +1,7 @@
 package com.nomiturbo.core;
 
 import com.nomiturbo.NomiTurboConfig;
-import com.nomiturbo.cache.HEIConfigPatcher;
+import com.nomiturbo.cache.PackConfigOptimizer;
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 import zone.rong.mixinbooter.IEarlyMixinLoader;
 
@@ -17,7 +17,8 @@ public class NomiTurboCoreMod implements IFMLLoadingPlugin, IEarlyMixinLoader {
 
     public NomiTurboCoreMod() {
         NomiTurboConfig.ensureLoaded();
-        HEIConfigPatcher.applyIfEnabled();
+        Log4jTurboKiller.apply();
+        PackConfigOptimizer.applyIfEnabled();
     }
 
     @Override

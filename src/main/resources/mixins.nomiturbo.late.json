@@ -15,6 +15,7 @@
     "MixinArmorPlusCosmetics",
     "MixinVintageFixItemBake",
     "MixinVintageFixModels",
-    "MixinHEITooltipCache"
+    "MixinHEITooltipCache",
+    "MixinHEIModRegistry"
   ]
 }
