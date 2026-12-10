@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.2'
+    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.9'
 }
 
 version = project.mod_version
@@ -32,12 +32,16 @@ repositories {
 }
 
 dependencies {
-    def mixin = 'zone.rong:mixinbooter:10.7'
+    def mixin = modUtils.enableMixins('zone.rong:mixinbooter:10.7', 'mixins.nomiturbo.refmap.json')
     implementation(mixin) {
         transitive = false
     }
-    annotationProcessor(mixin)
-    modUtils.enableMixins(mixin, 'mixins.nomiturbo.refmap.json')
+    annotationProcessor 'org.ow2.asm:asm-debug-all:5.2'
+    annotationProcessor 'com.google.guava:guava:32.1.2-jre'
+    annotationProcessor 'com.google.code.gson:gson:2.8.9'
+    annotationProcessor(mixin) {
+        transitive = false
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

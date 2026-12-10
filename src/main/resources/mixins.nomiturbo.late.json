@@ -8,10 +8,13 @@
     "MixinSerializationIsBad",
     "MixinDEContributors",
     "MixinDEWikiDownload",
-    "MixinGregTechOreDict"
+    "MixinPlaceboPatreon",
+    "MixinGTWorldGenDedup"
   ],
   "client": [
-    "MixinHEISearchTree",
-    "MixinVintageFixModels"
+    "MixinArmorPlusCosmetics",
+    "MixinVintageFixItemBake",
+    "MixinVintageFixModels",
+    "MixinHEITooltipCache"
   ]
 }

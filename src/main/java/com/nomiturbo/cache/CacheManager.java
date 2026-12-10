@@ -35,6 +35,6 @@ public final class CacheManager {
     }
 
     public static boolean isCacheValid(File file) {
-        return !NomiTurboConfig.rebuildCache && file.exists() && file.length() > 64;
+        return !NomiTurboConfig.rebuildCache && file.exists() && file.length() > 16;
     }
 }

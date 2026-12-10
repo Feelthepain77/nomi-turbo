@@ -1,7 +1,7 @@
 package com.nomiturbo.mixin.early;
 
 import com.nomiturbo.NomiTurboConfig;
-import com.nomiturbo.NomiTurboMod;
+import com.nomiturbo.NomiTurboStats;
 import net.minecraft.advancements.AdvancementManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -9,10 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Prevents FTBLibAPI.reloadServer() from double-reloading all 676 advancements
- * immediately after WorldServer.init() already loaded them.
- */
 @Mixin(AdvancementManager.class)
 public abstract class MixinAdvancementManager {
 
@@ -30,7 +26,7 @@ public abstract class MixinAdvancementManager {
 
         for (StackTraceElement el : Thread.currentThread().getStackTrace()) {
             if (el.getClassName().contains("FTBLibAPI")) {
-                NomiTurboMod.LOG.info("Skipped duplicate AdvancementManager.reload() triggered by FTBLibAPI.");
+                NomiTurboStats.hit("FTBLibAdvancementDedup");
                 ci.cancel();
                 return;
             }

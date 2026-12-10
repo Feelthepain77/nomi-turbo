@@ -12,12 +12,19 @@ public final class NomiTurboConfig {
     public static boolean rebuildCache = false;
     public static boolean enableNativeEngine = true;
 
-    public static boolean heiDiskCache = true;
+    // HEI [tooltip] optimization (26.62s baseline)
+    public static boolean heiSkipTooltipTree = true;
+    public static boolean heiDiskTooltipCache = true;
     public static int heiLruCacheSize = 128;
 
-    public static boolean killOfflineNetwork = true;
+    // Vanilla & VintageFix optimizations
+    public static boolean skipVanillaSearchTree = true;
+    public static boolean disableVintageFixBgItemBake = true;
     public static boolean fastFailMissingModels = true;
-    public static boolean oreDictBinaryCache = true;
+
+    // Network & Pack-specific waste
+    public static boolean killOfflineNetwork = true;
+    public static boolean skipDuplicateGTWorldGen = true;
     public static boolean fixFtbLibDoubleAdvancementReload = true;
 
     private static boolean loaded = false;
@@ -46,11 +53,17 @@ public final class NomiTurboConfig {
         assumeStaticModlist = getBool(props, "assumeStaticModlist", true);
         rebuildCache = getBool(props, "rebuildCache", false);
         enableNativeEngine = getBool(props, "enableNativeEngine", true);
-        heiDiskCache = getBool(props, "heiDiskCache", true);
+
+        heiSkipTooltipTree = getBool(props, "heiSkipTooltipTree", true);
+        heiDiskTooltipCache = getBool(props, "heiDiskTooltipCache", true);
         heiLruCacheSize = getInt(props, "heiLruCacheSize", 128);
-        killOfflineNetwork = getBool(props, "killOfflineNetwork", true);
+
+        skipVanillaSearchTree = getBool(props, "skipVanillaSearchTree", true);
+        disableVintageFixBgItemBake = getBool(props, "disableVintageFixBgItemBake", true);
         fastFailMissingModels = getBool(props, "fastFailMissingModels", true);
-        oreDictBinaryCache = getBool(props, "oreDictBinaryCache", true);
+
+        killOfflineNetwork = getBool(props, "killOfflineNetwork", true);
+        skipDuplicateGTWorldGen = getBool(props, "skipDuplicateGTWorldGen", true);
         fixFtbLibDoubleAdvancementReload = getBool(props, "fixFtbLibDoubleAdvancementReload", true);
 
         save(file, props);
@@ -73,7 +86,7 @@ public final class NomiTurboConfig {
 
     private static void save(File file, Properties props) {
         try (FileOutputStream fos = new FileOutputStream(file)) {
-            props.store(fos, "NomiTurbo v1 Configuration (100% AI-generated)");
+            props.store(fos, "NomiTurbo v1.1 Configuration (100% AI-generated)");
         } catch (IOException ignored) {
         }
     }

@@ -1,6 +1,7 @@
 package com.nomiturbo.mixin.late;
 
 import com.nomiturbo.NomiTurboConfig;
+import com.nomiturbo.NomiTurboStats;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraftforge.client.model.IModel;
 import net.minecraftforge.client.model.ModelLoaderRegistry;
@@ -33,6 +34,7 @@ public abstract class MixinVintageFixModels {
         String key = location.toString();
         if (NOMI_BROKEN_MODELS.contains(key)
             || (key.startsWith("enderio:block_painted_") && key.endsWith("#inventory"))) {
+            NomiTurboStats.hit("BrokenModelFastFail");
             cir.setReturnValue(ModelLoaderRegistry.getMissingModel());
         }
     }
