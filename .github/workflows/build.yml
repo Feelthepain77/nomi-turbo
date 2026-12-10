@@ -125,17 +125,17 @@ jobs:
           done
           ls -laR native/prebuilt
 
-      - name: Setup JDK 21 (Gradle runtime)
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
       - name: Setup JDK 8 (MC 1.12.2 compilation toolchain)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 8
+
+      - name: Setup JDK 21 (Gradle runtime)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4

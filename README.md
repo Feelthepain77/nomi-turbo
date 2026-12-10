@@ -4,9 +4,9 @@
 
 A modpack-specific startup accelerator and memory-reduction mod for **Nomi-CEu v1.7.7** on **Cleanroom 1.12.2** (including ARM64 Android launchers such as MojoLauncher / PojavLauncher).
 
-## Verified v1.1 Optimizations
+## Verified v1.2 Optimizations
 
-Every Mixin target in v1.1 is verified against Nomi-CEu v1.7.7's actual runtime classes and reports whether it fired at `FMLLoadCompleteEvent`:
+Every Mixin target in v1.2 is verified against Nomi-CEu v1.7.7's actual runtime classes and reports whether it fired at `FMLLoadCompleteEvent`:
 
 | Patch / Module | Verified Target | Impact |
 | :--- | :--- | :--- |

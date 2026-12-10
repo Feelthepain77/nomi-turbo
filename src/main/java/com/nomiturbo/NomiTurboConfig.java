@@ -86,7 +86,7 @@ public final class NomiTurboConfig {
 
     private static void save(File file, Properties props) {
         try (FileOutputStream fos = new FileOutputStream(file)) {
-            props.store(fos, "NomiTurbo v1.1 Configuration (100% AI-generated)");
+            props.store(fos, "NomiTurbo v1.2 Configuration (100% AI-generated)");
         } catch (IOException ignored) {
         }
     }

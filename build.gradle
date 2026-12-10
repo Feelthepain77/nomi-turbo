@@ -63,8 +63,7 @@ jar {
         attributes(
             'FMLCorePlugin': 'com.nomiturbo.core.NomiTurboCoreMod',
             'FMLCorePluginContainsFMLMod': 'true',
-            'ForceLoadAsMod': 'true',
-            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker'
+            'ForceLoadAsMod': 'true'
         )
     }
 }

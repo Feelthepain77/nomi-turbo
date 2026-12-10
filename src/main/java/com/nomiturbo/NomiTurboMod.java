@@ -20,7 +20,7 @@ public class NomiTurboMod {
 
     public static final String MODID = "nomiturbo";
     public static final String NAME = "NomiTurbo";
-    public static final String VERSION = "1.1.0";
+    public static final String VERSION = "1.2.0";
     public static final Logger LOG = LogManager.getLogger(NAME);
 
     @Mod.EventHandler

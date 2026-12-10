@@ -32,7 +32,7 @@ public final class NativeBridge {
                 return false;
             }
 
-            File outDir = new File("config/nomiturbo/natives/" + platform);
+            File outDir = resolveExtractDir(platform);
             if (!outDir.exists()) {
                 //noinspection ResultOfMethodCallIgnored
                 outDir.mkdirs();
@@ -46,15 +46,43 @@ public final class NativeBridge {
                     fos.write(buf, 0, r);
                 }
             }
+            //noinspection ResultOfMethodCallIgnored
+            outFile.setReadable(true, false);
+            //noinspection ResultOfMethodCallIgnored
+            outFile.setExecutable(true, false);
 
             System.load(outFile.getAbsolutePath());
             available = true;
-            NomiTurboMod.LOG.info("Loaded C++17 native engine for platform: {}", platform);
+            NomiTurboMod.LOG.info("Loaded C++17 native engine for {} from {}", platform, outFile.getAbsolutePath());
         } catch (Throwable t) {
             NomiTurboMod.LOG.warn("Failed to load native engine ({}) — using Java fallback: {}", platform, t.toString());
             available = false;
         }
         return available;
+    }
+
+    /**
+     * On Android 10-15 (API 29-35), dlopen() from /storage/emulated/0/ is blocked by SELinux/linker
+     * namespaces (noexec FUSE). Extract into the launcher's private app cache directory instead.
+     */
+    private static File resolveExtractDir(String platform) {
+        if (platform.startsWith("android")) {
+            String modRuntime = System.getenv("MOD_ANDROID_RUNTIME");
+            if (modRuntime != null && !modRuntime.isEmpty()) {
+                File dir = new File(modRuntime, "nomiturbo_natives/" + platform);
+                if (dir.exists() || dir.mkdirs()) {
+                    return dir;
+                }
+            }
+            String tmpDir = System.getProperty("java.io.tmpdir");
+            if (tmpDir != null && !tmpDir.isEmpty()) {
+                File dir = new File(tmpDir, "nomiturbo_natives/" + platform);
+                if (dir.exists() || dir.mkdirs()) {
+                    return dir;
+                }
+            }
+        }
+        return new File("config/nomiturbo/natives/" + platform);
     }
 
     private static String detectPlatform() {
@@ -78,6 +106,7 @@ public final class NativeBridge {
             || runtime.contains("android")
             || osVersion.contains("android")
             || System.getenv("ANDROID_ROOT") != null
+            || System.getenv("MOD_ANDROID_RUNTIME") != null
             || new File("/system/build.prop").exists();
     }
 
