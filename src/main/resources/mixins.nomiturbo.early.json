@@ -1,0 +1,13 @@
+{
+  "package": "com.nomiturbo.mixin.early",
+  "refmap": "mixins.nomiturbo.refmap.json",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "MixinForgeVersionCheck",
+    "MixinAdvancementManager",
+    "OreDictionaryAccessor"
+  ],
+  "client": []
+}

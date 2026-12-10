@@ -1,0 +1,14 @@
+.gradle/
+build/
+run/
+out/
+*.iml
+.idea/
+.vscode/
+native/build/
+native/prebuilt/
+*.so
+*.dll
+*.dylib
+*.nmti
+*.bin

@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.2'
+}
+
+version = project.mod_version
+group = 'com.nomiturbo'
+
+base {
+    archivesName = project.mod_id
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+minecraft {
+    mcVersion = '1.12.2'
+    mcpMappingChannel = 'stable'
+    mcpMappingVersion = '39'
+    useDependencyAccessTransformers = false
+}
+
+repositories {
+    maven {
+        name = 'CleanroomMC'
+        url = 'https://maven.cleanroommc.com'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    def mixin = 'zone.rong:mixinbooter:10.7'
+    implementation(mixin) {
+        transitive = false
+    }
+    annotationProcessor(mixin)
+    modUtils.enableMixins(mixin, 'mixins.nomiturbo.refmap.json')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('mcmod.info') {
+        expand 'version': project.version
+    }
+    from('native/prebuilt') {
+        into 'META-INF/natives'
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+            'FMLCorePlugin': 'com.nomiturbo.core.NomiTurboCoreMod',
+            'FMLCorePluginContainsFMLMod': 'true',
+            'ForceLoadAsMod': 'true',
+            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker'
+        )
+    }
+}

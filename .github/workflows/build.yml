@@ -1,0 +1,153 @@
+name: Build NomiTurbo (Native C++ JNI + Mod JAR)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-natives:
+    name: Build Native (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64
+            os: ubuntu-latest
+            libname: libnomiturbo_native.so
+          - target: linux-aarch64
+            os: ubuntu-latest
+            libname: libnomiturbo_native.so
+          - target: android-aarch64
+            os: ubuntu-latest
+            libname: libnomiturbo_native.so
+          - target: windows-x86_64
+            os: windows-latest
+            libname: nomiturbo_native.dll
+          - target: macos-aarch64
+            os: macos-latest
+            libname: libnomiturbo_native.dylib
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup JDK 21 (for JNI headers)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build linux-x86_64 + Run C++ Unit Tests
+        if: matrix.target == 'linux-x86_64'
+        run: |
+          cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build native/build --parallel
+          ctest --test-dir native/build --output-on-failure
+          mkdir -p out/${{ matrix.target }}
+          cp native/build/${{ matrix.libname }} out/${{ matrix.target }}/
+
+      - name: Build linux-aarch64 (glibc cross-compile)
+        if: matrix.target == 'linux-aarch64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-aarch64-linux-gnu
+          mkdir -p out/${{ matrix.target }}
+          aarch64-linux-gnu-g++ -std=c++17 -O3 -fPIC -shared -fvisibility=hidden \
+            -static-libstdc++ -static-libgcc \
+            -Inative/include -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
+            native/src/nomiturbo_index.cpp native/src/jni_bridge.cpp \
+            -o out/${{ matrix.target }}/${{ matrix.libname }}
+
+      - name: Build android-aarch64 (Android NDK / Bionic for MojoLauncher)
+        if: matrix.target == 'android-aarch64'
+        run: |
+          NDK_BIN=$(find "${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}" -name "aarch64-linux-android24-clang++" | head -n 1)
+          echo "Using NDK compiler: $NDK_BIN"
+          mkdir -p out/${{ matrix.target }}
+          "$NDK_BIN" -std=c++17 -O3 -fPIC -shared -fvisibility=hidden \
+            -static-libstdc++ \
+            -Inative/include -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
+            native/src/nomiturbo_index.cpp native/src/jni_bridge.cpp \
+            -o out/${{ matrix.target }}/${{ matrix.libname }}
+
+      - name: Build windows-x86_64
+        if: matrix.target == 'windows-x86_64'
+        shell: pwsh
+        run: |
+          cmake -S native -B native/build -A x64
+          cmake --build native/build --config Release
+          ctest --test-dir native/build -C Release --output-on-failure
+          New-Item -ItemType Directory -Force -Path out/${{ matrix.target }} | Out-Null
+          Copy-Item native/build/Release/${{ matrix.libname }} out/${{ matrix.target }}/
+
+      - name: Build macos-aarch64
+        if: matrix.target == 'macos-aarch64'
+        run: |
+          cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build native/build --parallel
+          ctest --test-dir native/build --output-on-failure
+          mkdir -p out/${{ matrix.target }}
+          cp native/build/${{ matrix.libname }} out/${{ matrix.target }}/
+
+      - name: Upload native artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.target }}
+          path: out/${{ matrix.target }}/${{ matrix.libname }}
+
+  build-mod:
+    name: Build Universal Mod JAR
+    needs: build-natives
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all native libraries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: native/prebuilt
+
+      - name: Normalize prebuilt directory layout
+        run: |
+          for d in native/prebuilt/native-*; do
+            target="${d#native/prebuilt/native-}"
+            mv "$d" "native/prebuilt/$target"
+          done
+          ls -laR native/prebuilt
+
+      - name: Setup JDK 21 (Gradle runtime)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup JDK 8 (MC 1.12.2 compilation toolchain)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Build Mod JAR
+        run: gradle build --no-daemon
+
+      - name: Upload Mod JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nomiturbo-mod-jar
+          path: build/libs/nomiturbo-*.jar
+
+      - name: Create GitHub Release (on tag push)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/nomiturbo-*.jar
