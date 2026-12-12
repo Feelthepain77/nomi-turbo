@@ -101,7 +101,7 @@ public final class HEIIngredientMetaCache {
                 return null;
             }
             NBTTagCompound tag = stack.getTagCompound();
-            if (tag == null || tag.hasNoTags()) {
+            if (tag == null || tag.getSize() == 0) {
                 return "i:" + rl.toString() + "@" + stack.getMetadata();
             }
             return "i:" + rl.toString() + "@" + stack.getMetadata() + "#" + tag.toString().hashCode();
@@ -112,7 +112,7 @@ public final class HEIIngredientMetaCache {
             if (fluid == null) {
                 return null;
             }
-            if (fs.tag == null || fs.tag.hasNoTags()) {
+            if (fs.tag == null || fs.tag.getSize() == 0) {
                 return "f:" + fluid.getName();
             }
             return "f:" + fluid.getName() + "#" + fs.tag.toString().hashCode();
