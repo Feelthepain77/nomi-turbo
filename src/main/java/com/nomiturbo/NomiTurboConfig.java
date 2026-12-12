@@ -30,7 +30,11 @@ public final class NomiTurboConfig {
     public static boolean disableDebugLogFile = true;
     public static boolean silenceStartupLogSpam = true;
 
-    // HEI optimizations
+    // HEI optimizations (v1.6: zero-boot deferred start + disk meta cache + minimal trees)
+    public static boolean heiDeferredStart = true;
+    public static String heiDeferredTrigger = "FIRST_INVENTORY";
+    public static boolean heiMinimalSearchTrees = true;
+    public static boolean heiDiskMetaCache = true;
     public static boolean heiSkipTooltipTree = true;
     public static boolean heiDiskTooltipCache = true;
     public static boolean heiSkipEnderIOTankRecipes = true;
@@ -89,6 +93,10 @@ public final class NomiTurboConfig {
         disableDebugLogFile = getBool(props, "disableDebugLogFile", true);
         silenceStartupLogSpam = getBool(props, "silenceStartupLogSpam", true);
 
+        heiDeferredStart = getBool(props, "heiDeferredStart", true);
+        heiDeferredTrigger = getString(props, "heiDeferredTrigger", "FIRST_INVENTORY");
+        heiMinimalSearchTrees = getBool(props, "heiMinimalSearchTrees", true);
+        heiDiskMetaCache = getBool(props, "heiDiskMetaCache", true);
         heiSkipTooltipTree = getBool(props, "heiSkipTooltipTree", true);
         heiDiskTooltipCache = getBool(props, "heiDiskTooltipCache", true);
         heiSkipEnderIOTankRecipes = getBool(props, "heiSkipEnderIOTankRecipes", true);
@@ -123,7 +131,7 @@ public final class NomiTurboConfig {
 
     private static void save(File file, Properties props) {
         try (FileOutputStream fos = new FileOutputStream(file)) {
-            props.store(fos, "NomiTurbo v1.5 Configuration (100% AI-generated)");
+            props.store(fos, "NomiTurbo v1.6 Configuration (100% AI-generated)");
         } catch (IOException ignored) {
         }
     }
@@ -161,5 +169,14 @@ public final class NomiTurboConfig {
         } catch (NumberFormatException e) {
             return def;
         }
+    }
+
+    private static String getString(Properties props, String key, String def) {
+        String val = props.getProperty(key);
+        if (val == null || val.trim().isEmpty()) {
+            props.setProperty(key, def);
+            return def;
+        }
+        return val.trim();
     }
 }

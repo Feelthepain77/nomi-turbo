@@ -1,6 +1,7 @@
 package com.nomiturbo;
 
 import com.nomiturbo.cache.CacheManager;
+import com.nomiturbo.cache.HEIIngredientMetaCache;
 import com.nomiturbo.cache.HEITooltipCache;
 import com.nomiturbo.core.Log4jTurboKiller;
 import com.nomiturbo.nativeengine.NativeBridge;
@@ -21,7 +22,7 @@ public class NomiTurboMod {
 
     public static final String MODID = "nomiturbo";
     public static final String NAME = "NomiTurbo";
-    public static final String VERSION = "1.5.0";
+    public static final String VERSION = "1.6.0";
     public static final Logger LOG = LogManager.getLogger(NAME);
 
     @Mod.EventHandler
@@ -29,19 +30,22 @@ public class NomiTurboMod {
         NomiTurboConfig.ensureLoaded();
         Log4jTurboKiller.apply();
         CacheManager.init();
+        if (!NomiTurboConfig.heiDeferredStart) {
+            HEIIngredientMetaCache.prepareBeforeHeiStart();
+        }
         boolean nativeOk = NomiTurboConfig.enableNativeEngine && NativeBridge.init();
-        LOG.info("NomiTurbo v{} initialized (native C++17 JNI: {}, atlasCache: {}, spriteCache: {}, tesrCap: {}m, entityCap: {}m, maxParticles: {})",
+        LOG.info("NomiTurbo v{} initialized (native C++17 JNI: {}, heiDeferred: {} [{}], atlasCache: {}, spriteCache: {})",
             VERSION, nativeOk ? "ACTIVE" : "JAVA-FALLBACK",
+            NomiTurboConfig.heiDeferredStart,
+            NomiTurboConfig.heiDeferredTrigger,
             NomiTurboConfig.cacheTextureAtlas,
-            NomiTurboConfig.cacheVintageFixSprites,
-            NomiTurboConfig.maxTileEntityRenderDistance,
-            NomiTurboConfig.maxEntityRenderDistance,
-            NomiTurboConfig.maxParticles);
+            NomiTurboConfig.cacheVintageFixSprites);
     }
 
     @Mod.EventHandler
     public void loadComplete(FMLLoadCompleteEvent event) {
         HEITooltipCache.flushIfRecording();
+        HEIIngredientMetaCache.flushAsyncIfRecording();
         NomiTurboConfig.clearRebuildFlag();
         LOG.info("NomiTurbo v{} fired hooks: [{}]", VERSION, NomiTurboStats.summary());
     }

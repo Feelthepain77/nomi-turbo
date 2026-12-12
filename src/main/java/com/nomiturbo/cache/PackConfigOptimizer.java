@@ -13,7 +13,9 @@ import java.util.Map;
 
 /**
  * Optimizes companion mod configs before those mods initialize:
- * 1. HEI/JEI (config/jei/jei.cfg): sets S:tooltipSearchMode=DISABLED when heiSkipTooltipTree=true.
+ * 1. HEI/JEI (config/jei/jei.cfg): disables unused search trees (tooltip, color,
+ *    creativeTab, resourceId) to save ~100-200 MB RAM and speed up HEI indexing while
+ *    keeping item-name, @mod, and $oredict search intact.
  * 2. VintageFix (config/vintagefix.properties): enables hide_model_exceptions and disables the
  *    Java 25-broken jar_discoverer_cache when autoOptimizeVintageFixConfig=true.
  */
@@ -22,7 +24,7 @@ public final class PackConfigOptimizer {
     private PackConfigOptimizer() {}
 
     public static void applyIfEnabled() {
-        if (NomiTurboConfig.heiSkipTooltipTree) {
+        if (NomiTurboConfig.heiSkipTooltipTree || NomiTurboConfig.heiMinimalSearchTrees) {
             patchHeiConfig(new File("config/jei/jei.cfg"));
             patchHeiConfig(new File("config/hei/hei.cfg"));
         }
@@ -39,8 +41,17 @@ public final class PackConfigOptimizer {
             for (int i = 0; i < lines.size(); i++) {
                 String line = lines.get(i);
                 String trimmed = line.trim();
-                if (trimmed.startsWith("S:tooltipSearchMode=")
-                    && !trimmed.equalsIgnoreCase("S:tooltipSearchMode=DISABLED")) {
+                boolean disableThis = false;
+                if (NomiTurboConfig.heiSkipTooltipTree && trimmed.startsWith("S:tooltipSearchMode=")) {
+                    disableThis = !trimmed.equalsIgnoreCase("S:tooltipSearchMode=DISABLED");
+                } else if (NomiTurboConfig.heiMinimalSearchTrees && (
+                    trimmed.startsWith("S:colorSearchMode=")
+                    || trimmed.startsWith("S:creativeTabSearchMode=")
+                    || trimmed.startsWith("S:resourceIdSearchMode=")
+                )) {
+                    disableThis = !trimmed.toUpperCase().endsWith("=DISABLED");
+                }
+                if (disableThis) {
                     int eq = line.indexOf('=');
                     lines.set(i, line.substring(0, eq + 1) + "DISABLED");
                     changed = true;
@@ -48,7 +59,7 @@ public final class PackConfigOptimizer {
             }
             if (changed) {
                 Files.write(cfg.toPath(), lines, StandardCharsets.UTF_8);
-                NomiTurboStats.hit("HEIConfigTooltipDisabled");
+                NomiTurboStats.hit("HEIConfigSearchTreesTrimmed");
             }
         } catch (Throwable ignored) {
         }

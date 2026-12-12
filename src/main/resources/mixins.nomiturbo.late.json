@@ -16,7 +16,9 @@
     "MixinVintageFixItemBake",
     "MixinVintageFixModels",
     "MixinVintageFixSpriteCache",
+    "MixinHEIDeferredStart",
     "MixinHEITooltipCache",
+    "MixinHEIIngredientMetaCache",
     "MixinHEIModRegistry"
   ]
 }
