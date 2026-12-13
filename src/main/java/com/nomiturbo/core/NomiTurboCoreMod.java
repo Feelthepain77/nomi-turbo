@@ -1,6 +1,7 @@
 package com.nomiturbo.core;
 
 import com.nomiturbo.NomiTurboConfig;
+import com.nomiturbo.cache.CacheManager;
 import com.nomiturbo.cache.PackConfigOptimizer;
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 import zone.rong.mixinbooter.IEarlyMixinLoader;
@@ -17,6 +18,8 @@ public class NomiTurboCoreMod implements IFMLLoadingPlugin, IEarlyMixinLoader {
 
     public NomiTurboCoreMod() {
         NomiTurboConfig.ensureLoaded();
+        CacheManager.init();
+        TransformerDiskCache.init();
         Log4jTurboKiller.apply();
         PackConfigOptimizer.applyIfEnabled();
     }
@@ -28,6 +31,9 @@ public class NomiTurboCoreMod implements IFMLLoadingPlugin, IEarlyMixinLoader {
 
     @Override
     public String[] getASMTransformerClass() {
+        if (NomiTurboConfig.cacheAsmTransformers) {
+            return new String[] { "com.nomiturbo.core.NomiTurboTransformerBootstrapper" };
+        }
         return new String[0];
     }
 

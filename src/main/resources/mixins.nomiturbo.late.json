@@ -9,13 +9,16 @@
     "MixinDEWikiDownload",
     "MixinPlaceboPatreon",
     "MixinAASpecialFetcher",
-    "MixinGTWorldGenDedup"
+    "MixinGTWorldGenDedup",
+    "MixinCraftTweakerNet"
   ],
   "client": [
     "MixinArmorPlusCosmetics",
     "MixinVintageFixItemBake",
     "MixinVintageFixModels",
     "MixinVintageFixSpriteCache",
+    "MixinCTMResourceUtil",
+    "MixinJourneyMapVersionCheck",
     "MixinHEIDeferredStart",
     "MixinGTDeferredJEIHook",
     "MixinThermalEnchanterJEI",

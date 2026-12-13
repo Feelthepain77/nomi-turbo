@@ -18,6 +18,8 @@ import java.util.Map;
  *    keeping item-name, @mod, and $oredict search intact.
  * 2. VintageFix (config/vintagefix.properties): enables hide_model_exceptions and disables the
  *    Java 25-broken jar_discoverer_cache when autoOptimizeVintageFixConfig=true.
+ * 3. JourneyMap (journeymap/config/<ver>/journeymap.core.config): disables checkUpdates and
+ *    announceMod so JourneyMap doesn't stall on offline Android devices.
  */
 public final class PackConfigOptimizer {
 
@@ -30,6 +32,9 @@ public final class PackConfigOptimizer {
         }
         if (NomiTurboConfig.autoOptimizeVintageFixConfig) {
             patchVintageFixConfig(new File("config/vintagefix.properties"));
+        }
+        if (NomiTurboConfig.optimizeJourneyMapConfig) {
+            patchJourneyMapConfigs(new File("journeymap/config"));
         }
     }
 
@@ -109,6 +114,28 @@ public final class PackConfigOptimizer {
                 NomiTurboStats.hit("VintageFixConfigOptimized");
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static void patchJourneyMapConfigs(File jmConfigRoot) {
+        if (!jmConfigRoot.isDirectory()) return;
+        File[] subdirs = jmConfigRoot.listFiles();
+        if (subdirs == null) return;
+        for (File sub : subdirs) {
+            if (!sub.isDirectory()) continue;
+            File coreCfg = new File(sub, "journeymap.core.config");
+            if (!coreCfg.isFile()) continue;
+            try {
+                String content = new String(Files.readAllBytes(coreCfg.toPath()), StandardCharsets.UTF_8);
+                String updated = content
+                    .replace("\"checkUpdates\": \"true\"", "\"checkUpdates\": \"false\"")
+                    .replace("\"announceMod\": \"true\"", "\"announceMod\": \"false\"");
+                if (!updated.equals(content)) {
+                    Files.write(coreCfg.toPath(), updated.getBytes(StandardCharsets.UTF_8));
+                    NomiTurboStats.hit("JourneyMapConfigOptimized");
+                }
+            } catch (Throwable ignored) {
+            }
         }
     }
 }

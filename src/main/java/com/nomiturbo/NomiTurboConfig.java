@@ -12,9 +12,12 @@ public final class NomiTurboConfig {
     public static boolean rebuildCache = false;
     public static boolean enableNativeEngine = true;
 
-    // Binary Disk Caches (v1.4)
+    // Binary Disk Caches (v1.4 & v1.7)
     public static boolean cacheTextureAtlas = true;
     public static boolean cacheVintageFixSprites = true;
+    public static boolean cacheAsmTransformers = true;
+    public static boolean cacheCtmMetadata = true;
+    public static boolean cacheLocaleData = true;
 
     // GL4ES Render & Slow-Class Patches (v1.5)
     public static boolean cullDistantTileEntities = true;
@@ -40,11 +43,12 @@ public final class NomiTurboConfig {
     public static boolean heiSkipEnderIOTankRecipes = true;
     public static int heiLruCacheSize = 128;
 
-    // Vanilla & VintageFix optimizations
+    // Vanilla, VintageFix & JourneyMap optimizations
     public static boolean skipVanillaSearchTree = true;
     public static boolean disableVintageFixBgItemBake = true;
     public static boolean fastFailMissingModels = true;
     public static boolean autoOptimizeVintageFixConfig = true;
+    public static boolean optimizeJourneyMapConfig = true;
 
     // Network & Pack-specific waste
     public static boolean killOfflineNetwork = true;
@@ -80,6 +84,9 @@ public final class NomiTurboConfig {
 
         cacheTextureAtlas = getBool(props, "cacheTextureAtlas", true);
         cacheVintageFixSprites = getBool(props, "cacheVintageFixSprites", true);
+        cacheAsmTransformers = getBool(props, "cacheAsmTransformers", true);
+        cacheCtmMetadata = getBool(props, "cacheCtmMetadata", true);
+        cacheLocaleData = getBool(props, "cacheLocaleData", true);
 
         cullDistantTileEntities = getBool(props, "cullDistantTileEntities", true);
         maxTileEntityRenderDistance = getDouble(props, "maxTileEntityRenderDistance", 32.0D);
@@ -106,6 +113,7 @@ public final class NomiTurboConfig {
         disableVintageFixBgItemBake = getBool(props, "disableVintageFixBgItemBake", true);
         fastFailMissingModels = getBool(props, "fastFailMissingModels", true);
         autoOptimizeVintageFixConfig = getBool(props, "autoOptimizeVintageFixConfig", true);
+        optimizeJourneyMapConfig = getBool(props, "optimizeJourneyMapConfig", true);
 
         killOfflineNetwork = getBool(props, "killOfflineNetwork", true);
         skipDuplicateGTWorldGen = getBool(props, "skipDuplicateGTWorldGen", true);
@@ -131,7 +139,7 @@ public final class NomiTurboConfig {
 
     private static void save(File file, Properties props) {
         try (FileOutputStream fos = new FileOutputStream(file)) {
-            props.store(fos, "NomiTurbo v1.6 Configuration (100% AI-generated)");
+            props.store(fos, "NomiTurbo v1.7 Configuration (100% AI-generated)");
         } catch (IOException ignored) {
         }
     }

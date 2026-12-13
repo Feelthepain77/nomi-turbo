@@ -12,6 +12,7 @@
   "client": [
     "MixinVanillaSearchTree",
     "MixinTextureAtlasCache",
+    "MixinLocaleCache",
     "MixinTileEntityCulling",
     "MixinEntityRenderCulling",
     "MixinEntityShadowSkip",
