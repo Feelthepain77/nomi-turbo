@@ -17,6 +17,7 @@
     "MixinVintageFixModels",
     "MixinVintageFixSpriteCache",
     "MixinHEIDeferredStart",
+    "MixinGTDeferredJEIHook",
     "MixinHEITooltipCache",
     "MixinHEIIngredientMetaCache",
     "MixinHEIModRegistry"

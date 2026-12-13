@@ -13,12 +13,17 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Defers Had Enough Items (HEI) startup completely out of Minecraft's boot sequence
  * (saving ~26s and ~250MB+ RAM on the Main Menu) and triggers it on-demand on the
  * Client thread at EventPriority.HIGHEST the first time the player opens an inventory
  * or container (or on world join if configured).
+ *
+ * Also queues post-HEI mod callbacks (such as GregTech's JustEnoughItemsModule#loadComplete)
+ * so they execute in exact original order immediately after HEI initializes.
  */
 public final class HEIDeferredLoader {
 
@@ -30,11 +35,22 @@ public final class HEIDeferredLoader {
 
     private static Object savedProxy;
     private static FMLLoadCompleteEvent savedEvent;
+    private static final List<Runnable> POST_HEI_CALLBACKS = new ArrayList<>();
 
     private HEIDeferredLoader() {}
 
     public static boolean shouldDeferNow() {
         return !startingNow && !started && !deferred;
+    }
+
+    public static boolean isDeferredPending() {
+        return deferred && !started && !startingNow;
+    }
+
+    public static synchronized void addPostHeiCallback(Runnable callback) {
+        if (callback != null) {
+            POST_HEI_CALLBACKS.add(callback);
+        }
     }
 
     public static void capture(Object proxy, FMLLoadCompleteEvent event) {
@@ -73,9 +89,23 @@ public final class HEIDeferredLoader {
             Method loadComplete = proxy.getClass().getMethod("loadComplete", FMLLoadCompleteEvent.class);
             loadComplete.invoke(proxy, event);
             started = true;
+
+            List<Runnable> callbacks;
+            synchronized (HEIDeferredLoader.class) {
+                callbacks = new ArrayList<>(POST_HEI_CALLBACKS);
+                POST_HEI_CALLBACKS.clear();
+            }
+            for (Runnable cb : callbacks) {
+                try {
+                    cb.run();
+                } catch (Throwable t) {
+                    NomiTurboMod.LOG.warn("Post-HEI deferred callback failed: {}", t.toString());
+                }
+            }
+
             NomiTurboStats.hit("HEIOnDemandLoaded");
             long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
-            NomiTurboMod.LOG.info("On-demand Had Enough Items load finished in {} ms.", elapsedMs);
+            NomiTurboMod.LOG.info("On-demand Had Enough Items load finished in {} ms ({} post-HEI hooks ran).", elapsedMs, callbacks.size());
             HEITooltipCache.flushIfRecording();
             HEIIngredientMetaCache.flushAsyncIfRecording();
         } catch (Throwable t) {
