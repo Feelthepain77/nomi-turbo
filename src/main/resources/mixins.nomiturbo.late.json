@@ -18,6 +18,8 @@
     "MixinVintageFixSpriteCache",
     "MixinHEIDeferredStart",
     "MixinGTDeferredJEIHook",
+    "MixinThermalEnchanterJEI",
+    "MixinThermalPluginJEI",
     "MixinHEITooltipCache",
     "MixinHEIIngredientMetaCache",
     "MixinHEIModRegistry"
